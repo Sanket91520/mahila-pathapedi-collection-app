@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Customers - Mahila Pathapedi{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Customers</h2>
+  <a href="{{ url_for('add_customer') }}" class="btn btn-primary btn-sm">
+    + Add Customer
+  </a>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if customers|length == 0 %}
+  <div class="alert alert-info">
+    No customers found. Click <strong>Add Customer</strong> to create one.
+  </div>
+{% else %}
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered table-sm align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Mobile</th>
+          <th>Business</th>
+          <th>Daily Amount</th>
+          <th>Start Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.mobile }}</td>
+          <td>{{ c.business_name }}</td>
+          <td>₹ {{ "%.2f"|format(c.daily_amount or 0) }}</td>
+          <td>{{ c.start_date }}</td>
+          <td>
+            {% if c.status == "Active" %}
+              <span class="badge bg-success">Active</span>
+            {% elif c.status == "Inactive" %}
+              <span class="badge bg-warning text-dark">Inactive</span>
+            {% elif c.status == "Deleted" %}
+              <span class="badge bg-danger">Deleted</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ c.status }}</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <!-- Form 1: Change status Active/Inactive -->
+            <form method="POST"
+                  action="{{ url_for('update_customer_status', customer_id=c.id) }}"
+                  class="d-inline">
+
+              <button type="submit"
+                      name="status"
+                      value="Active"
+                      class="btn btn-success btn-sm mb-1">
+                Active
+              </button>
+
+              <button type="submit"
+                      name="status"
+                      value="Inactive"
+                      class="btn btn-warning btn-sm mb-1">
+                Deactive
+              </button>
+            </form>
+
+            <!-- Form 2: Permanent delete -->
+            <form method="POST"
+                  action="{{ url_for('delete_customer', customer_id=c.id) }}"
+                  class="d-inline"
+                  onsubmit="return confirm('Are you sure you want to DELETE this customer permanently?');">
+
+              <button type="submit"
+                      class="btn btn-danger btn-sm mb-1">
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+{% endblock %}

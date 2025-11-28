@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Customers - Mahila Pathapedi{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Delete Customers</h2>
+</div>
+
+{# Flash messages (success / error from delete_customer) #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if customers|length == 0 %}
+  <div class="alert alert-info">
+    No customers found to delete.
+  </div>
+{% else %}
+  <div class="alert alert-warning">
+    <strong>Warning:</strong> Deleting a customer is permanent.  
+    If the customer has existing collection records, deletion may be blocked.
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-bordered table-sm align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Mobile</th>
+          <th>Business</th>
+          <th>Daily Amount</th>
+          <th>Status</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in customers %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.mobile }}</td>
+          <td>{{ c.business_name }}</td>
+          <td>₹ {{ "%.2f"|format(c.daily_amount or 0) }}</td>
+          <td>{{ c.status }}</td>
+          <td>
+            <form method="POST"
+                  action="{{ url_for('delete_customer', customer_id=c.id) }}"
+                  onsubmit="return confirm('Are you sure you want to DELETE customer {{ c.name }} permanently?');">
+              <button type="submit" class="btn btn-danger btn-sm">
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+{% endblock %}

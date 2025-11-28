@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Date Range Report - Mahila Pathapedi{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Date Range Collection Report</h2>
+
+  {% if rows and rows|length > 0 %}
+    <button type="button"
+            class="btn btn-outline-secondary"
+            onclick="printReport()">
+      Print Report
+    </button>
+  {% endif %}
+</div>
+
+<!-- ===== Date Filter Form (NOT PRINTED) ===== -->
+<div class="card shadow-sm mb-3 no-print">
+  <div class="card-body">
+    <form method="POST" class="row g-3">
+
+      <div class="col-md-4">
+        <label class="form-label">From Date</label>
+        <input type="date" name="from_date" class="form-control"
+               value="{{ from_date }}">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">To Date</label>
+        <input type="date" name="to_date" class="form-control"
+               value="{{ to_date }}">
+      </div>
+
+      <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">
+          Generate Report
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% if rows and rows|length > 0 %}
+
+<!-- ✅ PRINTABLE AREA START -->
+<div id="print-section">
+
+  <h4 class="text-center mb-2">Mahila Pathapedi</h4>
+  <h5 class="text-center mb-3">Date Range Collection Report</h5>
+
+  <p class="text-center">
+    <strong>From:</strong> {{ from_date }}
+    &nbsp;&nbsp;
+    <strong>To:</strong> {{ to_date }}
+  </p>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Customer</th>
+          <th>Total Amount (₹)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.customer_name }}</td>
+          <td>₹ {{ "%.2f"|format(r.total_amount) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="alert alert-success mt-3 text-center">
+    <strong>Total Collection (All Customers):</strong>
+    ₹ {{ "%.2f"|format(total) }}
+  </div>
+
+</div>
+<!-- ✅ PRINTABLE AREA END -->
+
+{% elif from_date and to_date %}
+  <div class="alert alert-warning">
+    No records found between {{ from_date }} and {{ to_date }}.
+  </div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function printReport() {
+    window.print();
+  }
+</script>
+
+<style>
+/* ===== PRINT SETTINGS ===== */
+@media print {
+
+  /* Hide everything */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only report section */
+  #print-section,
+  #print-section * {
+    visibility: visible;
+  }
+
+  /* Position report at top */
+  #print-section {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  /* Hide buttons and form */
+  .no-print,
+  button {
+    display: none !important;
+  }
+}
+
+/* Optional: better spacing on screen */
+#print-section {
+  background: white;
+  padding: 10px;
+}
+</style>
+{% endblock %}

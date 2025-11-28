@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Mahila Pathapedi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Total Active Customers</h5>
+        <p class="display-6">{{ total_customers }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Today’s Collection</h5>
+        <p class="display-6">₹ {{ "%.2f"|format(today_total) }}</p>
+        <p class="text-muted small mb-0">Date: {{ today }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="my-4">
+
+<p class="text-muted">
+  Use the navigation bar above to manage customers, record daily collections, and generate reports.
+</p>
+{% endblock %}
